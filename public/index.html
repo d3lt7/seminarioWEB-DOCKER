@@ -8,6 +8,42 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <button type="button" id="consultar-info">Consultar API</button>
+
+<pre id="terminal-info" aria-live="polite"
+     style="background:#101820; color:#8ef0a7; padding:16px;
+            border-radius:8px; min-height:80px; overflow:auto;"
+>Aguardando consulta...</pre>
+
+<script>
+  (() => {
+    const botao = document.getElementById("consultar-info");
+    const painel = document.getElementById("terminal-info");
+
+    botao.addEventListener("click", async () => {
+      botao.disabled = true;
+      painel.textContent = "Consultando /api/info...";
+
+      try {
+        const resposta = await fetch("/api/info", { cache: "no-store" });
+        const texto = await resposta.text();
+        let saida = texto || "(resposta vazia)";
+
+        try {
+          saida = JSON.stringify(JSON.parse(texto), null, 2);
+        } catch {
+          // Se a API retornar texto simples, exibe o conteúdo como veio.
+        }
+
+        painel.textContent = `GET /api/info → HTTP ${resposta.status}\n\n${saida}`;
+      } catch {
+        painel.textContent = "Falha de conexão ao consultar /api/info.";
+      } finally {
+        botao.disabled = false;
+      }
+    });
+  })();
+</script>
 
   <!-- ============ TOPO + HERO ============ -->
   <header class="hero">
