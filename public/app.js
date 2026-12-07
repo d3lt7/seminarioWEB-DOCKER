@@ -56,5 +56,69 @@ async function atualizar() {
   }
 }
 
-$('atualizar').addEventListener('click', atualizar);
-atualizar(); // primeira consulta ao abrir a página
+// ---------------------------------------------------------------------
+// Banco de dados (Neon): lista e grava registros pela API /api/registros
+// ---------------------------------------------------------------------
+const NOMES_AMBIENTE = { docker: 'Docker', vercel: 'Vercel', local: 'Local' };
+
+function mostrarBanco(estado, mensagem) {
+  $('bd-status').textContent = mensagem;
+  $('registrar').disabled = estado !== 'ok';
+}
+
+function desenharTabela(dados) {
+  const corpo = $('bd-linhas');
+  corpo.textContent = '';
+  if (dados.registros.length === 0) {
+    const tr = corpo.insertRow();
+    const td = tr.insertCell();
+    td.colSpan = 5;
+    td.className = 'vazio';
+    td.textContent = 'Nenhum registro ainda. Clique em "Registrar este ambiente".';
+  }
+  for (const r of dados.registros) {
+    const tr = corpo.insertRow();
+    // textContent (e não innerHTML) evita injeção de HTML vinda do banco.
+    tr.insertCell().textContent = new Date(r.criado_em).toLocaleString('pt-BR');
+    tr.insertCell().textContent = NOMES_AMBIENTE[r.ambiente] || r.ambiente;
+    tr.insertCell().textContent = r.hostname;
+    tr.insertCell().textContent = r.node_version;
+    tr.insertCell().textContent = r.sistema;
+  }
+  $('bd-total').textContent = `Total de registros na tabela: ${dados.total}. Exibindo os 10 mais recentes.`;
+}
+
+async function carregarRegistros() {
+  try {
+    const resposta = await fetch('/api/registros', { cache: 'no-store' });
+    const dados = await resposta.json();
+    if (resposta.status === 503) {
+      mostrarBanco('off', 'Banco não configurado. Defina DATABASE_URL e reinicie o servidor.');
+      $('bd-total').textContent = '';
+      return;
+    }
+    if (!resposta.ok) throw new Error(dados.mensagem || `HTTP ${resposta.status}`);
+    mostrarBanco('ok', 'Conectado ao banco de dados Neon.');
+    desenharTabela(dados);
+  } catch (erro) {
+    mostrarBanco('erro', 'Não foi possível acessar o banco. Verifique a DATABASE_URL.');
+    $('bd-total').textContent = '';
+  }
+}
+
+async function registrar() {
+  const botao = $('registrar');
+  botao.disabled = true;
+  try {
+    const resposta = await fetch('/api/registros', { method: 'POST' });
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    await carregarRegistros();
+  } catch (erro) {
+    mostrarBanco('erro', 'Não foi possível gravar no banco.');
+  }
+}
+
+$('atualizar').addEventListener('click', () => { atualizar(); carregarRegistros(); });
+$('registrar').addEventListener('click', registrar);
+atualizar();          // primeira consulta ao abrir a página
+carregarRegistros();

@@ -4,11 +4,17 @@ FROM node:22-alpine
 # Pasta de trabalho dentro do contêiner
 WORKDIR /app
 
-# Copia apenas o necessário (o .dockerignore remove o resto)
-COPY package.json server.js ./
+# Instala as dependências primeiro: o Docker reaproveita essa camada
+# em cache enquanto package.json e package-lock.json não mudarem
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
+# Copia o código da aplicação (o .dockerignore remove o resto)
+COPY server.js db.js ./
 COPY public ./public
 
 # Variáveis de ambiente: a aplicação usa estas informações
+# (DATABASE_URL não fica na imagem: é informada ao executar o contêiner)
 ENV NODE_ENV=production \
     PORT=3000 \
     EXECUTION_ENV=docker

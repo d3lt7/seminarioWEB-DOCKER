@@ -57,6 +57,14 @@ h2 { margin: 0 0 8px; color: var(--ink); font-size: 28px; letter-spacing: -0.01e
 .meta { margin: 16px 0 0; font-size: 14px; color: #5A6B85; }
 .erro { color: var(--vermelho); font-weight: 600; }
 
+/* ----- Tabela de registros ----- */
+.tabela-wrap { overflow-x: auto; border: 1px solid var(--linha); border-radius: 6px; }
+.tabela { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
+.tabela th { text-align: left; color: #fff; background: var(--azul); padding: 10px 14px; font-weight: 600; }
+.tabela td { padding: 10px 14px; border-top: 1px solid var(--linha); color: var(--ink); overflow-wrap: anywhere; }
+.tabela tbody tr:nth-child(even) { background: var(--claro); }
+.tabela .vazio { text-align: center; color: #5A6B85; }
+
 /* ----- Conceitos ----- */
 .conceitos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 0; }
 .conceitos div { border-left: 4px solid var(--azul); padding: 4px 0 4px 16px; }

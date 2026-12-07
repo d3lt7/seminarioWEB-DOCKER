@@ -75,6 +75,30 @@
       <p class="meta" id="meta"></p>
     </section>
 
+    <!-- ============ BANCO DE DADOS (Neon) ============ -->
+    <section id="banco" class="section wrap">
+      <div class="section-head">
+        <div>
+          <h2>Banco de dados Neon</h2>
+          <p id="bd-status" class="ambiente">Consultando o banco…</p>
+        </div>
+        <button id="registrar" class="btn" type="button">Registrar este ambiente</button>
+      </div>
+      <p class="texto">
+        Cada clique grava uma linha no PostgreSQL da Neon com o ambiente onde o servidor
+        está rodando. Registre pelo Docker local e pela Vercel: os dois aparecem na mesma tabela.
+      </p>
+      <p class="meta" id="bd-total"></p>
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead>
+            <tr><th>Quando</th><th>Ambiente</th><th>Hostname</th><th>Node.js</th><th>Sistema</th></tr>
+          </thead>
+          <tbody id="bd-linhas"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- ============ O QUE É DOCKER ============ -->
     <section class="section wrap">
       <h2>O que é Docker</h2>
@@ -122,7 +146,7 @@
   </main>
 
   <footer class="wrap foot">
-    Docker Lab, projeto acadêmico. Node.js, HTML, CSS e JavaScript, sem banco de dados.
+    Docker Lab, projeto acadêmico. Node.js, HTML, CSS, JavaScript e PostgreSQL (Neon).
   </footer>
 
   <script src="/app.js"></script>

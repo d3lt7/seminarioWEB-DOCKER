@@ -1,31 +1,39 @@
 # Docker Lab
 
-Aplicação web simples, criada para um seminário acadêmico sobre Docker. A página mostra **informações reais do servidor Node.js** (status, versão do Node.js, sistema operacional e tempo de atividade), explica o que é Docker e lista os principais comandos.
+Aplicação web simples, criada para um seminário acadêmico sobre Docker. A página mostra **informações reais do servidor Node.js** (status, versão do Node.js, sistema operacional e tempo de atividade), explica o que é Docker, lista os principais comandos e grava registros em um **banco PostgreSQL da Neon**.
 
-Não há banco de dados, autenticação nem frameworks: apenas Node.js (módulos nativos), HTML, CSS e JavaScript.
+Não há autenticação nem frameworks: apenas Node.js, HTML, CSS, JavaScript e um driver de banco de dados.
 
 ## 1. Relato de implementação
 
 O repositório recebido tinha problemas que impediam a execução:
 
-- `Dockerfile`, `.dockerignore`, `.gitignore`, `public/index.html` e `Dockerfile.vercel` continham a linha `cat > arquivo <<'EOF'` (e o `EOF` final) dentro do próprio conteúdo. Ou seja, o comando de terminal foi salvo dentro dos arquivos. O Dockerfile, por exemplo, era inválido.
+- `Dockerfile`, `.dockerignore`, `.gitignore`, `public/index.html` e `Dockerfile.vercel` continham a linha `cat > arquivo <<'EOF'` (e o `EOF` final) dentro do próprio conteúdo. O comando de terminal foi salvo dentro dos arquivos, e o Dockerfile era inválido por isso.
 - `docker-lab` era um submódulo Git quebrado (sem `.gitmodules`) e foi removido.
-- `Dockerfile.vercel` apontava para o runtime de contêiner da Vercel (beta). Foi removido para usar o runtime Node.js, que é o caminho padrão da plataforma.
+- `Dockerfile.vercel` apontava para o runtime de contêiner da Vercel (beta). Foi removido para usar o runtime Node.js.
 
 O que foi feito:
 
-- `server.js` reescrito: serve a página e a API `GET /api/info`, usando só módulos nativos.
+- `server.js` reescrito: serve a página e a API, usando só módulos nativos.
+- `db.js` criado: acesso ao banco Neon com o driver oficial `@neondatabase/serverless`.
 - Front-end separado em `index.html`, `style.css` e `app.js`, com visual inspirado no Docker.
-- `Dockerfile` corrigido e comentado.
-- `package.json` criado (script `start` e versão do Node.js).
-- `.vercelignore` criado para a Vercel não enviar o Dockerfile (veja a seção 7).
-- README reescrito para corresponder aos arquivos.
+- `Dockerfile` corrigido, comentado e com instalação das dependências.
+- `package.json` e `package-lock.json` criados.
+- `.vercelignore` criado para a Vercel não enviar o Dockerfile (veja a seção 8).
+
+### Como o banco funciona
+
+A tabela `registros` é criada automaticamente na primeira consulta (`CREATE TABLE IF NOT EXISTS`). O botão **Registrar este ambiente** grava uma linha com ambiente (local, Docker ou Vercel), hostname, versão do Node.js e sistema operacional. Quem preenche esses dados é o servidor, não o navegador. Todas as consultas usam parâmetros, o que evita SQL Injection.
+
+Se `DATABASE_URL` não estiver definida, o servidor continua funcionando e a página avisa que o banco não está configurado.
 
 ## 2. Tecnologias
 
 | Tecnologia | Uso |
 |---|---|
 | Node.js 22 | Servidor HTTP e API (módulos `http`, `fs`, `os`, `path`) |
+| `@neondatabase/serverless` | Driver oficial da Neon (consultas por HTTPS) |
+| PostgreSQL (Neon) | Banco de dados na nuvem |
 | HTML, CSS e JavaScript | Interface (sem bibliotecas) |
 | Docker | Empacotar e executar a aplicação em contêiner |
 | Vercel | Publicação online (runtime Node.js) |
@@ -34,44 +42,79 @@ O que foi feito:
 
 ```
 .
-├── server.js        # Servidor Node.js: página + API /api/info
-├── package.json     # Script "start" e versão do Node.js
-├── Dockerfile       # Receita da imagem Docker (execução local)
-├── .dockerignore    # Arquivos que não entram na imagem
-├── .vercelignore    # Arquivos que não vão para a Vercel
-├── .gitignore       # Arquivos ignorados pelo Git
+├── server.js           # Servidor Node.js: página + APIs
+├── db.js               # Conexão e consultas ao banco Neon
+├── package.json        # Dependência, script "start" e versão do Node.js
+├── package-lock.json   # Versões exatas das dependências
+├── Dockerfile          # Receita da imagem Docker (execução local)
+├── .dockerignore       # Arquivos que não entram na imagem
+├── .vercelignore       # Arquivos que não vão para a Vercel
+├── .gitignore          # Arquivos ignorados pelo Git
+├── .env.example        # Modelo do arquivo .env (sem segredos)
 └── public/
-    ├── index.html   # Estrutura da página
-    ├── style.css    # Visual
-    └── app.js       # Consulta /api/info e atualiza a tela
+    ├── index.html      # Estrutura da página
+    ├── style.css       # Visual
+    └── app.js          # Consulta as APIs e atualiza a tela
 ```
 
-## 4. Execução local (sem Docker)
+### APIs
+
+| Rota | Função |
+|---|---|
+| `GET /api/info` | Status, versão do Node.js, sistema operacional, uptime e ambiente |
+| `GET /api/registros` | Total de registros e os 10 mais recentes (banco) |
+| `POST /api/registros` | Grava o ambiente atual no banco |
+
+## 4. Criar o banco na Neon
+
+1. Crie uma conta em `https://neon.com` e um projeto (o console fica em `https://console.neon.tech`).
+2. No console, clique em **Connect** e copie a **connection string** (começa com `postgresql://`).
+3. No projeto, copie `.env.example` para `.env` e cole a string:
+
+```bash
+cp .env.example .env
+```
+
+```
+DATABASE_URL=postgresql://usuario:senha@host.neon.tech/neondb?sslmode=require
+```
+
+Não use aspas e **nunca envie o `.env` ao GitHub** (ele já está no `.gitignore`).
+
+## 5. Execução local (sem Docker)
 
 Requer Node.js 22 ou superior.
 
 ```bash
+npm install
 node server.js
 ```
 
-Abra `http://localhost:3000`. No GitHub Codespaces, abra a aba **Ports** e clique no link da porta 3000.
+O `server.js` lê o `.env` automaticamente. Abra `http://localhost:3000`. No GitHub Codespaces, abra a aba **Ports** e clique no link da porta 3000.
 
-Para mudar a porta: `PORT=4000 node server.js`.
+Sem `.env`, a página funciona normalmente e mostra "Banco não configurado".
 
-## 5. Execução com Docker
+## 6. Execução com Docker
 
 ```bash
 docker build -t docker-lab .
 docker run -d --name docker-lab -p 8080:3000 docker-lab
 ```
 
-Abra `http://localhost:8080` (no Codespaces, use a porta 8080 na aba **Ports**).
+Com esses dois comandos, a página abre em `http://localhost:8080`, mas sem banco. Para ligar o banco, passe o `.env` ao contêiner:
+
+```bash
+docker run -d --name docker-lab -p 8080:3000 --env-file .env docker-lab
+```
 
 - `-d`: executa em segundo plano.
 - `--name docker-lab`: nome do contêiner.
 - `-p 8080:3000`: porta 8080 da máquina leva à porta 3000 do contêiner.
+- `--env-file .env`: entrega `DATABASE_URL` ao contêiner. O `.env` não é copiado para a imagem, por segurança.
 
-A página mostrará "Executando dentro de um contêiner Docker" e o sistema operacional da imagem (Alpine Linux), diferente do sistema da máquina. Esse contraste é o ponto central da demonstração.
+No Codespaces, use a porta 8080 na aba **Ports**. O contêiner precisa de acesso à internet para falar com a Neon.
+
+A página mostrará "Executando dentro de um contêiner Docker" e o sistema operacional da imagem (Alpine Linux), diferente do sistema da máquina.
 
 Para encerrar:
 
@@ -80,22 +123,24 @@ docker stop docker-lab
 docker rm docker-lab
 ```
 
-## 6. O Dockerfile, linha por linha
+## 7. O Dockerfile, linha por linha
 
 | Instrução | O que faz |
 |---|---|
 | `FROM node:22-alpine` | Define a imagem base: Node.js 22 sobre Alpine Linux (pequena). |
 | `WORKDIR /app` | Define `/app` como pasta de trabalho dentro do contêiner. |
-| `COPY package.json server.js ./` | Copia o servidor para `/app`. |
-| `COPY public ./public` | Copia o front-end para `/app/public`. |
-| `ENV NODE_ENV=production PORT=3000 EXECUTION_ENV=docker` | Define variáveis de ambiente. `PORT` é a porta do servidor. `EXECUTION_ENV=docker` faz a página informar que está em contêiner. |
+| `COPY package.json package-lock.json ./` | Copia a lista de dependências. Fica antes do código para o Docker reaproveitar o cache. |
+| `RUN npm ci --omit=dev` | Instala exatamente as versões do `package-lock.json`, sem dependências de desenvolvimento. |
+| `COPY server.js db.js ./` | Copia o servidor e o módulo do banco. |
+| `COPY public ./public` | Copia o front-end. |
+| `ENV NODE_ENV=production PORT=3000 EXECUTION_ENV=docker` | Define variáveis de ambiente. `EXECUTION_ENV=docker` faz a página informar que está em contêiner. |
 | `EXPOSE 3000` | Documenta a porta usada. Quem publica a porta é o `-p` do `docker run`. |
 | `USER node` | Executa como usuário comum, não como root. |
 | `CMD ["node", "server.js"]` | Comando que roda quando o contêiner inicia. |
 
-O arquivo `.dockerignore` evita copiar `.git`, `node_modules`, `.env` e documentação para a imagem.
+O `.dockerignore` evita copiar `.git`, `node_modules`, `.env` e documentação para a imagem.
 
-## 7. Publicação na Vercel
+## 8. Publicação na Vercel com Neon
 
 **Local x Vercel.** Estas são duas execuções diferentes:
 
@@ -103,32 +148,44 @@ O arquivo `.dockerignore` evita copiar `.git`, `node_modules`, `.env` e document
 |---|---|---|
 | Como roda | Contêiner criado pelo `Dockerfile` | Runtime Node.js da Vercel, executando o `server.js` |
 | Usa o Dockerfile? | Sim | Não |
+| Banco | `DATABASE_URL` vinda do `--env-file .env` | `DATABASE_URL` configurada no projeto da Vercel |
 | Tempo de atividade | Desde que o contêiner iniciou | Desde que a instância da Function iniciou (pode reiniciar a qualquer momento) |
 | A página informa | "Executando dentro de um contêiner Docker" | "Executando na Vercel (Function)" |
 
-**Por que não usar o Dockerfile na Vercel?** A documentação oficial descreve um runtime de contêiner, mas ele está em **beta** e usa um arquivo próprio (`Dockerfile.vercel`). Como o projeto deve evitar configurações experimentais, a Vercel executa o `server.js` pelo runtime Node.js. O Dockerfile continua valendo para a demonstração local. O `.vercelignore` impede o envio do `Dockerfile`, porque a Vercel pode escolher o runtime de contêiner quando encontra um Dockerfile na raiz.
+**Por que não usar o Dockerfile na Vercel?** A documentação oficial descreve um runtime de contêiner, mas ele está em **beta** e usa um arquivo próprio (`Dockerfile.vercel`). Como o projeto deve evitar configurações experimentais, a Vercel executa o `server.js` pelo runtime Node.js. O `.vercelignore` impede o envio do `Dockerfile`, porque a Vercel pode escolher o runtime de contêiner quando encontra um Dockerfile na raiz.
 
-**Como a Vercel encontra o servidor.** A documentação diz que a Vercel procura um arquivo `server.js` na raiz e identifica o servidor pela chamada `server.listen()`. É o que o projeto faz. A porta passada ao `listen()` só vale localmente.
+**Como a Vercel encontra o servidor.** A documentação diz que a Vercel procura um arquivo `server.js` na raiz e identifica o servidor pela chamada `server.listen()`. É o que o projeto faz. As dependências do `package.json` são instaladas automaticamente.
 
 ### Passo a passo
 
-1. Envie o projeto ao GitHub (`git add .`, `git commit`, `git push`).
-2. Acesse `https://vercel.com/new` e entre com o GitHub.
-3. Importe o repositório `d3lt7/seminarioWEB-DOCKER`.
-4. Mantenha as configurações padrão (sem Build Command e sem Output Directory).
-5. Clique em **Deploy**.
-6. Abra a URL gerada e confira que a página mostra "Executando na Vercel (Function)".
+1. Crie o banco na Neon (seção 4).
+2. Envie o projeto ao GitHub (`git add .`, `git commit`, `git push`). Confira que o `.env` não foi enviado.
+3. Acesse `https://vercel.com/new` e entre com o GitHub.
+4. Importe o repositório `d3lt7/seminarioWEB-DOCKER`.
+5. Antes de publicar, abra **Environment Variables** e crie `DATABASE_URL` com a connection string da Neon (marque Production e Preview).
+6. Mantenha as demais configurações padrão (sem Build Command e sem Output Directory) e clique em **Deploy**.
+7. Abra a URL gerada. A seção do banco deve mostrar "Conectado ao banco de dados Neon".
 
-Alternativa pela linha de comando: `npx vercel` (preview) ou `npx vercel --prod`.
+Alternativa: a integração da Neon no Marketplace da Vercel (`https://vercel.com/marketplace/neon`) cria o banco e injeta `DATABASE_URL` no projeto automaticamente. Nesse caso, para usar o mesmo banco localmente, copie a string pelo console da Neon ou rode `vercel env pull`.
+
+Alternativa pela linha de comando: `npx vercel env add DATABASE_URL` e `npx vercel --prod`.
+
+Se `DATABASE_URL` for criada depois do primeiro deploy, faça um novo deploy (Redeploy) para ela valer.
 
 URL do deploy: _preencher após publicar._
 
-## 8. Principais comandos Docker
+### Cuidados
+
+- Qualquer pessoa com a URL pode clicar em **Registrar este ambiente**. Para um seminário isso é aceitável, mas o projeto não tem autenticação.
+- Use o mesmo banco no Docker e na Vercel durante a apresentação: as linhas dos dois ambientes aparecem na mesma tabela.
+
+## 9. Principais comandos Docker
 
 | Comando | Função |
 |---|---|
 | `docker build -t docker-lab .` | Cria a imagem |
 | `docker run -d --name docker-lab -p 8080:3000 docker-lab` | Inicia o contêiner |
+| `docker run -d --name docker-lab -p 8080:3000 --env-file .env docker-lab` | Inicia o contêiner com o banco |
 | `docker ps` | Lista contêineres em execução |
 | `docker images` | Lista imagens |
 | `docker logs docker-lab` | Mostra os logs |
@@ -137,26 +194,31 @@ URL do deploy: _preencher após publicar._
 | `docker rm docker-lab` | Remove o contêiner |
 | `docker rmi docker-lab` | Remove a imagem |
 
-## 9. Roteiro de apresentação (2 minutos)
+## 10. Roteiro de apresentação (2 minutos)
 
 1. **0:00 a 0:20, problema.** "Funciona na minha máquina" é um problema clássico. Docker empacota a aplicação com seu ambiente.
 2. **0:20 a 0:45, conceitos.** Dockerfile é a receita, imagem é o pacote pronto, contêiner é a imagem em execução.
-3. **0:45 a 1:15, demonstração local.** Rode `node server.js` e mostre a página (ambiente local, sistema Ubuntu). Pare o servidor.
-4. **1:15 a 1:45, demonstração Docker.** Rode `docker build` e `docker run`. Abra a porta 8080 e mostre que o ambiente agora é "contêiner Docker" e o sistema é Alpine Linux. Clique em **Atualizar informações** para mostrar o uptime real.
-5. **1:45 a 2:00, publicação.** Mostre a URL da Vercel e explique que lá roda o runtime Node.js, sem Docker. Feche com `docker stop` e `docker rm`.
+3. **0:45 a 1:15, demonstração Docker.** Rode `docker build` e `docker run --env-file .env`. Abra a porta 8080, mostre o ambiente "contêiner Docker" e o sistema Alpine Linux. Clique em **Registrar este ambiente**.
+4. **1:15 a 1:45, Vercel e banco.** Abra a URL da Vercel, mostre "Executando na Vercel" e clique em **Registrar este ambiente**. A tabela mostra as linhas do Docker e da Vercel, no mesmo banco Neon.
+5. **1:45 a 2:00, encerramento.** O código é o mesmo nos dois ambientes; o que muda é onde ele roda. Feche com `docker stop` e `docker rm`.
 
-## 10. Como foi testado
+## 11. Como foi testado
 
 Testado no ambiente de desenvolvimento do projeto (Node.js 22, Ubuntu):
 
-- `node server.js`: rotas `/`, `/style.css`, `/app.js` e `/api/info` respondem 200; rota inexistente e tentativa de acessar `/../server.js` respondem 404; `POST` responde 405.
-- Variáveis `EXECUTION_ENV=docker` e `VERCEL=1` simuladas: a API retorna `ambiente` igual a `docker` e `vercel`.
-- Navegador (Chromium automatizado, telas de 1280 e 390 px): a página carrega os dados reais da API, o botão atualiza o uptime, não há erros no console nem rolagem horizontal.
+- Servidor: `/`, `/style.css`, `/app.js` e `/api/info` respondem 200; rota inexistente e `/../server.js` respondem 404; método não permitido responde 405.
+- Variáveis `EXECUTION_ENV=docker` e `VERCEL=1` simuladas: a API informa o ambiente correto.
+- Instalação limpa com `npm ci --omit=dev` (a mesma do Dockerfile) e leitura automática do `.env`.
+- Banco: criação da tabela, gravação, listagem e contagem; sem `DATABASE_URL` a API responde 503; com banco inacessível responde 502 sem expor detalhes.
+- Navegador (Chromium automatizado): a página carrega os dados, o botão atualiza o uptime, o registro aparece na tabela, sem erros no console nem rolagem horizontal.
 
-**Não testados nesse ambiente:** `docker build` e `docker run` (Docker indisponível) e o deploy na Vercel. Execute os passos das seções 5 e 7 para confirmar.
+**Limitações dos testes.** O ambiente de teste não tinha acesso à Neon, então as consultas foram executadas contra um endpoint que imita a API HTTP da Neon, usando um PostgreSQL local (PGlite). Isso valida o SQL e o fluxo da aplicação, mas **não foi testado contra uma conta Neon real**. Também **não foram testados** `docker build`/`docker run` (Docker indisponível) nem o deploy na Vercel. Execute os passos das seções 4, 6 e 8 para confirmar.
 
-## 11. Referências oficiais
+## 12. Referências oficiais
 
+- Neon, driver serverless: https://neon.com/docs/serverless/serverless-driver
+- Neon, integração gerenciada pela Vercel: https://neon.com/docs/guides/vercel-managed-integration
+- Neon, integração com projeto existente: https://neon.com/docs/guides/neon-managed-vercel-integration
 - Vercel, Node.js runtime: https://vercel.com/docs/functions/runtimes/node-js
 - Vercel, deploy de servidor Node.js sem configuração: https://vercel.com/changelog/deploy-node-servers-with-zero-configuration
 - Vercel, runtime de contêiner (beta): https://vercel.com/docs/functions/runtimes/container

@@ -11,6 +11,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 
+// Carrega o arquivo .env (se existir) para process.env. Isso permite usar
+// `node server.js` localmente com DATABASE_URL. Variáveis já definidas pelo
+// Docker ou pela Vercel não são sobrescritas.
+try { process.loadEnvFile(); } catch (erro) { /* sem .env: segue normalmente */ }
+
+const db = require('./db');
+
 // A porta vem do ambiente (Docker/Vercel); localmente usa 3000.
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -62,17 +69,56 @@ function infoDoServidor() {
   };
 }
 
-function enviarJson(res, dados) {
-  res.writeHead(200, {
+function enviarJson(res, dados, status = 200) {
+  res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store', // sempre dados novos ao clicar em "Atualizar"
   });
   res.end(JSON.stringify(dados));
 }
 
-const server = http.createServer((req, res) => {
+// API do banco: GET lista os registros, POST grava o ambiente atual.
+async function rotaRegistros(req, res) {
+  if (!db.bancoConfigurado()) {
+    return enviarJson(res, {
+      erro: 'banco_nao_configurado',
+      mensagem: 'Defina a variável DATABASE_URL com a conexão do Neon.',
+    }, 503);
+  }
+  try {
+    if (req.method === 'POST') {
+      // Os dados gravados vêm do próprio servidor, não do cliente.
+      const info = infoDoServidor();
+      const registro = await db.criarRegistro({
+        ambiente: info.ambiente,
+        hostname: info.hostname,
+        nodeVersion: info.nodeVersion,
+        sistema: info.sistema,
+      });
+      return enviarJson(res, registro, 201);
+    }
+    return enviarJson(res, await db.listarRegistros());
+  } catch (erro) {
+    console.error('Erro no banco:', erro.message);
+    return enviarJson(res, {
+      erro: 'falha_no_banco',
+      mensagem: 'Não foi possível acessar o banco de dados.',
+    }, 502);
+  }
+}
+
+const server = http.createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
   console.log(`${new Date().toISOString()} ${req.method} ${pathname}`);
+
+  // API: GET/POST /api/registros
+  if (pathname === '/api/registros') {
+    if (req.method !== 'GET' && req.method !== 'POST') {
+      res.writeHead(405, { Allow: 'GET, POST' });
+      return res.end();
+    }
+    return rotaRegistros(req, res);
+  }
 
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { Allow: 'GET, HEAD' });
