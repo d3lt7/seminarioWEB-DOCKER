@@ -14,11 +14,13 @@ COPY server.js ./
 COPY lib ./lib
 COPY public ./public
 
+# Evidência de build: criado na imagem, não existe no código-fonte.
+RUN mkdir -p /opt/docker-lab && printf "docker-lab-oci-v1\n" > /opt/docker-lab/image-build && chmod 444 /opt/docker-lab/image-build
+
 # Variáveis de ambiente: a aplicação usa estas informações
 # (DATABASE_URL não fica na imagem: é informada ao executar o contêiner)
 ENV NODE_ENV=production \
-    PORT=3000 \
-    EXECUTION_ENV=docker
+    PORT=3000
 
 # Documenta a porta usada pela aplicação
 EXPOSE 3000

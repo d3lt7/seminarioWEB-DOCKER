@@ -1,12 +1,8 @@
 // =====================================================================
 // Docker Lab - servidor HTTP simples (somente módulos nativos do Node.js)
 //
-// Este arquivo é usado na execução LOCAL e no DOCKER:
-//   node server.js
-//   docker run -p 8080:3000 docker-lab
-//
-// Na VERCEL ele não é usado: a página vem da pasta public/ e a API vem da
-// pasta api/ (Vercel Functions). A lógica da API é a mesma: lib/servidor.js.
+// O mesmo servidor atende todas as rotas localmente, no Docker e na Vercel
+// via Container Runtime. Não há Functions Node.js separadas.
 // =====================================================================
 const http = require('node:http');
 const fs = require('node:fs');
@@ -34,7 +30,13 @@ const server = http.createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
   console.log(`${new Date().toISOString()} ${req.method} ${pathname}`);
 
-  // API (mesmas funções usadas na Vercel)
+  // Health check independente do banco.
+  if (pathname === '/health' && ['GET', 'HEAD'].includes(req.method)) {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ status: 'ok' }));
+  }
+
+  // API atendida dentro da mesma imagem.
   if (pathname === '/api/info') return rotaInfo(req, res);
   if (pathname === '/api/registros') return rotaRegistros(req, res);
 
@@ -58,3 +60,6 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Docker Lab em execução na porta ${PORT} (${ambienteDeExecucao()})`);
 });
+
+// Encerramento gracioso quando a Vercel reduz instâncias ou o Docker para.
+process.on('SIGTERM', () => server.close(() => process.exit(0)));
