@@ -1,0 +1,10 @@
+cat > .dockerignore <<'EOF'
+.git
+.gitignore
+node_modules
+npm-debug.log
+.env
+.env.*
+.vercel
+README.md
+EOF

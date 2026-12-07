@@ -1,0 +1,9 @@
+cat > .gitignore <<'EOF'
+node_modules/
+.env
+.env.*
+.vercel/
+.DS_Store
+npm-debug.log
+*.log
+EOF
