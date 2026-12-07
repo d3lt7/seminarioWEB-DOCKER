@@ -10,7 +10,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 # Copia o código da aplicação (o .dockerignore remove o resto)
-COPY server.js db.js ./
+COPY server.js ./
+COPY lib ./lib
 COPY public ./public
 
 # Variáveis de ambiente: a aplicação usa estas informações
