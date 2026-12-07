@@ -1,0 +1,83 @@
+/* ===== Identidade visual Docker: azul #1D63ED, azul-marinho e branco ===== */
+:root {
+  --azul: #1D63ED;
+  --marinho: #0A2A66;
+  --ink: #0A1F44;
+  --claro: #EAF2FE;
+  --linha: #CFE2FD;
+  --texto: #34455F;
+  --verde: #12A150;
+  --vermelho: #D93025;
+  --fonte: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--fonte); color: var(--texto); background: #fff; line-height: 1.6; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+/* ----- Hero ----- */
+.hero { background: var(--azul); color: #fff; padding: 28px 0 56px; }
+.hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; }
+.brand { margin: 0 0 56px; font-weight: 700; font-size: 20px; }
+.brand-sub { font-weight: 400; font-size: 14px; opacity: .8; margin-left: 10px; }
+h1 { margin: 0 0 16px; font-size: clamp(32px, 5vw, 52px); line-height: 1.1; letter-spacing: -0.02em; }
+.lead { margin: 0 0 28px; max-width: 46ch; font-size: 18px; color: #E3EDFF; }
+.hero-link { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.whale { width: 100%; height: auto; }
+
+/* ----- Seções ----- */
+.section { padding-top: 56px; }
+main .section:last-child { padding-bottom: 56px; }
+h2 { margin: 0 0 8px; color: var(--ink); font-size: 28px; letter-spacing: -0.01em; }
+.texto { max-width: 68ch; margin: 0 0 24px; font-size: 17px; }
+
+.section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.ambiente { margin: 0; font-size: 16px; }
+
+/* ----- Botão ----- */
+.btn { font: inherit; font-weight: 600; color: #fff; background: var(--azul); border: 0; border-radius: 8px; padding: 12px 20px; cursor: pointer; }
+.btn:hover { background: #1550C4; }
+.btn:disabled { opacity: .6; cursor: progress; }
+.btn:focus-visible, .hero-link:focus-visible { outline: 3px solid var(--marinho); outline-offset: 3px; }
+.hero-link:focus-visible { outline-color: #fff; }
+
+/* ----- Cartões do servidor: aparência de contêiner (topo com frisos) ----- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.tile { margin: 0; background: var(--claro); border: 1px solid var(--linha); border-radius: 6px; overflow: hidden; }
+.tile h3 {
+  margin: 0; padding: 8px 16px; color: #fff; font-size: 14px; font-weight: 600;
+  background: repeating-linear-gradient(90deg, var(--azul) 0 10px, #2F73F0 10px 14px);
+}
+.value { margin: 0; padding: 18px 16px 20px; color: var(--ink); font-size: 24px; font-weight: 700; overflow-wrap: anywhere; }
+.dot { display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 50%; background: #9AA8BF; }
+.dot.on { background: var(--verde); }
+.dot.off { background: var(--vermelho); }
+.meta { margin: 16px 0 0; font-size: 14px; color: #5A6B85; }
+.erro { color: var(--vermelho); font-weight: 600; }
+
+/* ----- Conceitos ----- */
+.conceitos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 0; }
+.conceitos div { border-left: 4px solid var(--azul); padding: 4px 0 4px 16px; }
+.conceitos dt { font-weight: 700; color: var(--ink); font-size: 18px; }
+.conceitos dd { margin: 4px 0 0; }
+
+/* ----- Terminal de comandos ----- */
+.terminal { margin-top: 16px; background: var(--marinho); color: #E3EDFF; border-radius: 10px; padding: 8px 20px 20px; }
+.grupo { margin: 20px 0 6px; color: #8FB6FF; font-weight: 600; font-size: 15px; }
+.cmd { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px 24px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.12); }
+.cmd code { font-family: var(--mono); font-size: 15px; color: #fff; overflow-wrap: anywhere; }
+.cmd code::before { content: "$ "; color: #6FA0FF; }
+.cmd span { font-size: 15px; color: #B9CCF0; }
+
+.foot { padding-top: 24px; padding-bottom: 32px; font-size: 14px; color: #5A6B85; }
+
+/* ----- Responsivo ----- */
+@media (max-width: 760px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .brand { margin-bottom: 32px; }
+  .whale { max-width: 340px; }
+  .cmd { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

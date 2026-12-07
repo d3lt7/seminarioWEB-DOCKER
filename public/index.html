@@ -1,227 +1,130 @@
-cat > public/index.html <<'EOF'
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Docker Lab</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: #0b1120;
-            color: #f1f5f9;
-            font-family: Arial, sans-serif;
-        }
-
-        header {
-            padding: 24px 8%;
-            border-bottom: 1px solid #263449;
-            background: #111827;
-            color: #38bdf8;
-            font-size: 24px;
-            font-weight: bold;
-        }
-
-        main {
-            max-width: 1100px;
-            margin: auto;
-            padding: 40px 24px;
-        }
-
-        h1 {
-            font-size: 38px;
-            margin-bottom: 12px;
-        }
-
-        p {
-            color: #94a3b8;
-            line-height: 1.6;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin: 30px 0;
-        }
-
-        .card {
-            background: #111827;
-            border: 1px solid #263449;
-            padding: 24px;
-            border-radius: 12px;
-        }
-
-        .label {
-            color: #94a3b8;
-            font-size: 13px;
-            text-transform: uppercase;
-        }
-
-        .value {
-            color: #38bdf8;
-            font-size: 22px;
-            margin-top: 12px;
-            overflow-wrap: anywhere;
-        }
-
-        pre {
-            background: #020617;
-            color: #7dd3fc;
-            padding: 20px;
-            border-radius: 8px;
-            overflow-x: auto;
-            line-height: 1.8;
-        }
-
-        button {
-            background: #2496ed;
-            color: white;
-            border: none;
-            padding: 14px 22px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        button:hover {
-            background: #1675ba;
-        }
-
-        footer {
-            padding: 30px;
-            text-align: center;
-            color: #94a3b8;
-            font-size: 14px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docker Lab</title>
+  <meta name="description" content="Aplicação acadêmica que demonstra Docker com informações reais do servidor Node.js.">
+  <link rel="stylesheet" href="/style.css">
 </head>
-
 <body>
-    <header>🐳 Docker Lab</header>
 
-    <main>
-        <h1>Container Dashboard</h1>
-
-        <p>
-            Laboratorio de demonstracao pratica de
-            conteinerizacao, portabilidade e monitoramento
-            de aplicacoes utilizando Docker.
+  <!-- ============ TOPO + HERO ============ -->
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="brand">Docker Lab <span class="brand-sub">Seminário de Docker</span></p>
+        <h1>Empacote uma vez.<br>Execute em qualquer lugar.</h1>
+        <p class="lead">
+          Esta página é servida por uma aplicação Node.js. Os dados abaixo
+          são lidos do servidor que a entregou, neste instante.
         </p>
+        <a class="hero-link" href="#servidor">Ver o servidor</a>
+      </div>
 
-        <button onclick="atualizar()">
-            Atualizar ambiente
-        </button>
+      <!-- Baleia feita de contêineres (SVG próprio) -->
+      <svg class="whale" viewBox="0 0 380 220" role="img" aria-label="Baleia carregando contêineres, como um navio de carga">
+        <g class="boxes">
+          <rect x="70"  y="46" width="46" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="120" y="46" width="46" height="34" rx="3" fill="#CFE2FD"/>
+          <rect x="170" y="46" width="46" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="95"  y="84" width="46" height="34" rx="3" fill="#CFE2FD"/>
+          <rect x="145" y="84" width="46" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="195" y="84" width="46" height="34" rx="3" fill="#CFE2FD"/>
+          <rect x="245" y="84" width="46" height="34" rx="3" fill="#FFFFFF"/>
+        </g>
+        <path d="M22 122 H318 C318 160 276 190 200 190 H118 C66 190 34 160 22 122 Z" fill="#0A2A66"/>
+        <path d="M318 122 C344 122 360 100 366 70 C372 104 366 140 338 156 C326 163 314 164 304 162 Z" fill="#0A2A66"/>
+        <circle cx="86" cy="150" r="5" fill="#FFFFFF"/>
+        <path d="M30 206 q22 -10 44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0" fill="none" stroke="#CFE2FD" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+      </svg>
+    </div>
+  </header>
 
-        <p id="mensagem" aria-live="polite"></p>
+  <main>
 
-        <div class="grid">
-
-            <div class="card">
-                <div class="label">Status do servidor</div>
-                <div class="value" id="status">Carregando...</div>
-            </div>
-
-            <div class="card">
-                <div class="label">Ambiente</div>
-                <div class="value" id="container">--</div>
-            </div>
-
-            <div class="card">
-                <div class="label">Hostname</div>
-                <div class="value" id="hostname">--</div>
-            </div>
-
-            <div class="card">
-                <div class="label">Sistema operacional</div>
-                <div class="value" id="platform">--</div>
-            </div>
-
-            <div class="card">
-                <div class="label">Versao Node.js</div>
-                <div class="value" id="node">--</div>
-            </div>
-
-            <div class="card">
-                <div class="label">Tempo de atividade</div>
-                <div class="value" id="uptime">--</div>
-            </div>
-
+    <!-- ============ SERVIDOR (dados reais da API) ============ -->
+    <section id="servidor" class="section wrap">
+      <div class="section-head">
+        <div>
+          <h2>Servidor em tempo real</h2>
+          <p id="ambiente" class="ambiente">Consultando o servidor…</p>
         </div>
+        <button id="atualizar" class="btn" type="button">Atualizar informações</button>
+      </div>
 
-        <div class="card">
-            <h2>Comandos Docker</h2>
+      <div class="tiles" aria-live="polite">
+        <article class="tile">
+          <h3>Status</h3>
+          <p class="value"><span id="dot" class="dot"></span><span id="status">…</span></p>
+        </article>
+        <article class="tile">
+          <h3>Node.js</h3>
+          <p class="value" id="node">…</p>
+        </article>
+        <article class="tile">
+          <h3>Sistema operacional</h3>
+          <p class="value" id="sistema">…</p>
+        </article>
+        <article class="tile">
+          <h3>Tempo de atividade</h3>
+          <p class="value" id="uptime">…</p>
+        </article>
+      </div>
 
-            <pre>docker build -t docker-lab .
-docker run -d --name docker-lab -p 8080:3000 docker-lab
-docker ps
-docker images
-docker logs docker-lab
-docker stop docker-lab</pre>
+      <p class="meta" id="meta"></p>
+    </section>
+
+    <!-- ============ O QUE É DOCKER ============ -->
+    <section class="section wrap">
+      <h2>O que é Docker</h2>
+      <p class="texto">
+        Docker é uma plataforma que empacota uma aplicação e tudo o que ela precisa
+        (sistema base, bibliotecas e configurações) em uma unidade isolada.
+        Assim, o programa roda do mesmo jeito no notebook, no servidor ou na nuvem.
+      </p>
+      <dl class="conceitos">
+        <div>
+          <dt>Dockerfile</dt>
+          <dd>Receita em texto que descreve como montar o ambiente da aplicação.</dd>
         </div>
-
-        <br>
-
-        <div class="card">
-            <h2>Resposta da API em tempo real</h2>
-            <pre id="json">Carregando...</pre>
+        <div>
+          <dt>Imagem</dt>
+          <dd>Pacote pronto e imutável, criado a partir do Dockerfile.</dd>
         </div>
+        <div>
+          <dt>Contêiner</dt>
+          <dd>Uma imagem em execução, isolada do restante do computador.</dd>
+        </div>
+      </dl>
+    </section>
 
-    </main>
+    <!-- ============ COMANDOS ============ -->
+    <section class="section wrap">
+      <h2>Principais comandos</h2>
+      <div class="terminal">
+        <div class="grupo">Construir e executar</div>
+        <div class="cmd"><code>docker build -t docker-lab .</code><span>Cria a imagem a partir do Dockerfile</span></div>
+        <div class="cmd"><code>docker run -d --name docker-lab -p 8080:3000 docker-lab</code><span>Inicia o contêiner e abre a porta 8080</span></div>
 
-    <footer>
-        Docker Lab | IFNMG - Campus Salinas
-    </footer>
+        <div class="grupo">Inspecionar</div>
+        <div class="cmd"><code>docker ps</code><span>Lista os contêineres em execução</span></div>
+        <div class="cmd"><code>docker images</code><span>Lista as imagens locais</span></div>
+        <div class="cmd"><code>docker logs docker-lab</code><span>Mostra a saída do servidor</span></div>
+        <div class="cmd"><code>docker exec -it docker-lab sh</code><span>Abre um terminal dentro do contêiner</span></div>
 
-    <script>
-        async function atualizar() {
-            try {
-                const resposta = await fetch('/api/info');
+        <div class="grupo">Parar e limpar</div>
+        <div class="cmd"><code>docker stop docker-lab</code><span>Para o contêiner</span></div>
+        <div class="cmd"><code>docker rm docker-lab</code><span>Remove o contêiner parado</span></div>
+        <div class="cmd"><code>docker rmi docker-lab</code><span>Remove a imagem</span></div>
+      </div>
+    </section>
+  </main>
 
-                if (!resposta.ok) {
-                    throw new Error('Falha na API');
-                }
+  <footer class="wrap foot">
+    Docker Lab, projeto acadêmico. Node.js, HTML, CSS e JavaScript, sem banco de dados.
+  </footer>
 
-                const dados = await resposta.json();
-
-                document.getElementById('status').textContent = 'Online';
-
-                document.getElementById('container').textContent =
-                    dados.container ? 'Docker' : 'Nao identificado';
-
-                document.getElementById('hostname').textContent =
-                    dados.hostname;
-
-                document.getElementById('platform').textContent =
-                    dados.platform;
-
-                document.getElementById('node').textContent =
-                    dados.nodeVersion;
-
-                document.getElementById('uptime').textContent =
-                    dados.uptime + ' segundos';
-
-                document.getElementById('json').textContent =
-                    JSON.stringify(dados, null, 2);
-
-                document.getElementById('mensagem').textContent = '';
-
-            } catch (erro) {
-                document.getElementById('status').textContent = 'Offline';
-
-                document.getElementById('mensagem').textContent =
-                    'Erro ao conectar com o servidor.';
-            }
-        }
-
-        atualizar();
-        setInterval(atualizar, 5000);
-    </script>
+  <script src="/app.js"></script>
 </body>
 </html>
-EOF
