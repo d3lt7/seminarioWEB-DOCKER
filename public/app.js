@@ -34,12 +34,17 @@ function mostrarDados(d) {
     `Atualizado às ${new Date().toLocaleTimeString('pt-BR')}.`;
 }
 
-function mostrarErro() {
+function mostrarErro(motivo) {
   $('status').textContent = 'Offline';
   $('dot').className = 'dot off';
   ['node', 'sistema', 'uptime'].forEach((id) => { $(id).textContent = '-'; });
+  $('ambiente').textContent = 'Sem resposta da API do servidor.';
   $('meta').classList.add('erro');
-  $('meta').textContent = 'Não foi possível consultar /api/info. Verifique se o servidor está em execução e clique em Atualizar.';
+  // 404 = a página veio de um servidor que não é o server.js (ex.: Live Server ou deploy só estático).
+  const dica = motivo === 'HTTP 404'
+    ? 'Esta página não está sendo servida pelo server.js. Abra o endereço do servidor Node.js (porta 3000 ou 8080).'
+    : 'Verifique se o servidor está em execução e se o endereço é o da porta do Node.js (3000 ou 8080).';
+  $('meta').textContent = `Falha ao consultar /api/info (${motivo}). ${dica}`;
 }
 
 async function atualizar() {
@@ -50,7 +55,7 @@ async function atualizar() {
     if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
     mostrarDados(await resposta.json());
   } catch (erro) {
-    mostrarErro();
+    mostrarErro(erro.message);
   } finally {
     botao.disabled = false;
   }
