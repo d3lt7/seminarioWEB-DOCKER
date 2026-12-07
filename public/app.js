@@ -5,7 +5,8 @@ const $ = (id) => document.getElementById(id);
 
 const MENSAGENS_AMBIENTE = {
   docker: 'Executando dentro de um contêiner Docker.',
-  vercel: 'Executando na Vercel (Function). Este é o deploy publicado, sem Docker.',
+  'vercel-docker': 'Vercel Container Runtime — imagem OCI do Dockerfile.',
+  vercel: 'Vercel sem marca da imagem. Confira a configuração do Container Runtime.',
   local: 'Executando diretamente com Node.js, fora de contêiner.',
 };
 
@@ -31,7 +32,9 @@ function mostrarDados(d) {
   $('meta').classList.remove('erro');
   $('meta').textContent =
     `Hostname: ${d.hostname}. Arquitetura: ${d.arquitetura}. ` +
-    `Atualizado às ${new Date().toLocaleTimeString('pt-BR')}.`;
+    `PID: ${d.pid}. UID: ${d.uid ?? 'N/D'}. Porta: ${d.porta}. ` +
+    `Marca de build: ${d.marcaDaImagem || 'ausente'}. ` +
+    `Atualizado às ${new Date(d.horaDoServidor).toLocaleTimeString('pt-BR')}.`;
 }
 
 function mostrarErro(motivo) {
@@ -42,8 +45,8 @@ function mostrarErro(motivo) {
   $('meta').classList.add('erro');
   // 404 = a página veio de um servidor que não é o server.js (ex.: Live Server ou deploy só estático).
   const dica = motivo === 'HTTP 404'
-    ? 'Esta página não está sendo servida pelo server.js. Abra o endereço do servidor Node.js (porta 3000 ou 8080).'
-    : 'Verifique se o servidor está em execução e se o endereço é o da porta do Node.js (3000 ou 8080).';
+    ? 'Esta página não está sendo servida pelo server.js. Confira o endereço e o Container Runtime no deploy.'
+    : 'Verifique se o servidor está em execução e consulte os logs.';
   $('meta').textContent = `Falha ao consultar /api/info (${motivo}). ${dica}`;
 }
 
@@ -64,7 +67,7 @@ async function atualizar() {
 // ---------------------------------------------------------------------
 // Banco de dados (Neon): lista e grava registros pela API /api/registros
 // ---------------------------------------------------------------------
-const NOMES_AMBIENTE = { docker: 'Docker', vercel: 'Vercel', local: 'Local' };
+const NOMES_AMBIENTE = { docker: 'Docker local', 'vercel-docker': 'Docker na Vercel', vercel: 'Vercel (sem marca)', local: 'Local' };
 
 function mostrarBanco(estado, mensagem) {
   $('bd-status').textContent = mensagem;
