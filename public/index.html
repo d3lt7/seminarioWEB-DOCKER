@@ -8,6 +8,42 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <details id="dockerfile-demo">
+  <summary style="cursor:pointer; font-weight:bold;">
+    Ver Dockerfile
+  </summary>
+
+  <pre style="background:#101820; color:#8ef0a7; padding:16px;
+              border-radius:8px; overflow-x:auto;"
+       aria-live="polite">Carregando Dockerfile...</pre>
+</details>
+
+<script>
+  (() => {
+    const painel = document.getElementById("dockerfile-demo");
+    const codigo = painel.querySelector("pre");
+    let carregado = false;
+
+    painel.addEventListener("toggle", async () => {
+      if (!painel.open || carregado) return;
+
+      try {
+        const resposta = await fetch("/Dockerfile.txt");
+        if (!resposta.ok) throw new Error();
+
+        const texto = await resposta.text();
+        if (!/^\s*FROM\s/im.test(texto)) throw new Error();
+
+        codigo.textContent = texto;
+        carregado = true;
+      } catch {
+        codigo.textContent =
+          "Não foi possível carregar o Dockerfile. Confira se /Dockerfile.txt está publicado.";
+      }
+    });
+  })();
+</script>
+
   <button type="button" id="consultar-info">Consultar API</button>
 
 <pre id="terminal-info" aria-live="polite"
