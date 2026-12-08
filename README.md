@@ -34,3 +34,8 @@ docker run --rm --name docker-lab -p 8080:3000 docker-lab
 ```
 
 O primeiro comando cria a **imagem**. O segundo inicia um **contêiner** a partir dela. Abra [localhost:8080](http://localhost:8080) para acessar a aplicação. Para encerrar, pressione `Ctrl+C`.
+
+
+## https://seminario-o2xb870r8-d3lt7s-projects.vercel.app/api/registros
+## https://seminario-o2xb870r8-d3lt7s-projects.vercel.app/api/info
+## https://seminario-o2xb870r8-d3lt7s-projects.vercel.app/api/build
