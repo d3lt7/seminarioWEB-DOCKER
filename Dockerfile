@@ -1,3 +1,4 @@
+COPY api/build.js ./api/build.js
 # Imagem base: Node.js 22 sobre Alpine Linux (pequena e oficial)
 FROM node:22-alpine
 
