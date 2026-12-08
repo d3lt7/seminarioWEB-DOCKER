@@ -51,6 +51,11 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': arquivo.tipo });
     return res.end(req.method === 'HEAD' ? undefined : arquivo.conteudo);
   }
+  
+  '/Dockerfile.txt': {
+  tipo: 'text/plain; charset=utf-8',
+  conteudo: fs.readFileSync(path.join(__dirname, 'public', 'Dockerfile.txt')),
+},
 
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.end('Página não encontrada');
