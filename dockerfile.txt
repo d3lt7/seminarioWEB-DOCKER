@@ -1,0 +1,4 @@
+'/Dockerfile.txt': {
+  tipo: 'text/plain; charset=utf-8',
+  conteudo: fs.readFileSync(path.join(__dirname, 'public', 'Dockerfile.txt')),
+},
