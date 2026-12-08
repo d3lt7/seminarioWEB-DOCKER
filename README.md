@@ -45,4 +45,7 @@ O primeiro comando cria a **imagem**. O segundo inicia um **contêiner** a parti
 
 Para consultar os dados, abra os links de `/api/info` e `/api/registros` no navegador. Para gerar a imagem, use o **Terminal Docker** do site. Ele envia a chave da apresentação e acompanha o build.
 
+## Visualização das imagens geradas pelo docker
+- https://github.com/d3lt7/seminarioWEB-DOCKER/actions/runs/47972013537
+
 ### OBS: ULTILIZEI CLAUDE PARA AJUDAR-ME NA IMPLEMENTACAO DO DOCKER E NA COMPLETUDE DO PROJETO
