@@ -42,19 +42,20 @@ module.exports = async function build(req, res) {
       }
     );
 
-   if (!resposta.ok) {
-  const detalhe = await resposta.json().catch(() => ({}));
-  throw new Error(
-    `GitHub HTTP ${resposta.status}: ${detalhe.message || resposta.statusText}`
-  );
-}
+    if (!resposta.ok) {
+      const detalhe = await resposta.json().catch(() => ({}));
+      throw new Error(
+        `GitHub HTTP ${resposta.status}: ${detalhe.message || resposta.statusText}`
+      );
+    }
+
     return resposta.json();
   }
 
   try {
     if (req.method === 'POST') {
       const execucao = await github(
-        'workflows/docker-lab.yml/dispatches',
+        'workflows/docker-image.yml/dispatches',
         'POST',
         { ref: BUILD_BRANCH }
       );
@@ -76,7 +77,7 @@ module.exports = async function build(req, res) {
     }
 
     const execucao = await github(`runs/${id}`);
-    if (execucao.path !== '.github/workflows/docker-lab.yml') {
+    if (execucao.path !== '.github/workflows/docker-image.yml') {
       return responder(404, { erro: 'Build do Docker Lab não encontrado.' });
     }
 
