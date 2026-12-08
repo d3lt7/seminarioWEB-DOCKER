@@ -22,6 +22,18 @@ module.exports = async function build(req, res) {
   }
 
   const recebida = req.headers.authorization || '';
+  // Mostra as instruções quando alguém abre /api/build no navegador.
+const url = new URL(req.url, 'http://localhost');
+
+if (req.method === 'GET' && !url.searchParams.has('id')) {
+  return responder(200, {
+    rota: '/api/build',
+    descricao: 'Constrói uma imagem Docker do projeto pelo GitHub Actions.',
+    comoUsar: 'Abra o site, acesse Terminal Docker e clique em Executar.',
+    site: 'https://seminario-delta.vercel.app',
+    comando: 'docker build -t docker-lab .'
+  });
+}
   if (!timingSafeEqual(hash(recebida), hash('Bearer ' + BUILD_KEY))) {
     return responder(403, { erro: 'Chave da apresentação incorreta.' });
   }
