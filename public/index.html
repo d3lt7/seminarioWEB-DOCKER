@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,24 +6,116 @@
   <meta name="description" content="Demonstração de Docker com build de imagem, informações do servidor Node.js e PostgreSQL.">
   <title>Docker Lab</title>
   <link rel="stylesheet" href="/style.css">
+
+  <style>
+    #terminal-docker summary {
+      cursor: pointer;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    #build-form {
+      display: grid;
+      gap: 0.8rem;
+      margin: 1rem 0;
+      max-width: 46rem;
+    }
+
+    #build-form label {
+      display: grid;
+      gap: 0.35rem;
+      font-weight: 600;
+    }
+
+    #build-form input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 0.7rem;
+      border: 1px solid #98a6b8;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    #build-form .linha-comando {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.25rem 0.8rem;
+      background: #101820;
+      color: #8ef0a7;
+      border-radius: 8px;
+    }
+
+    #build-form #build-comando {
+      background: transparent;
+      color: inherit;
+      border: 0;
+      font-family: monospace;
+    }
+
+    #build-comando::placeholder {
+      color: #b5c1ca;
+    }
+
+    #build-form button {
+      justify-self: start;
+    }
+
+    .saida-terminal {
+      padding: 1rem;
+      border-radius: 8px;
+      background: #101820;
+      color: #a8edb8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    #imagem-gerada {
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid #75ac88;
+      border-radius: 8px;
+      background: #effaf2;
+      color: #163d25;
+    }
+
+    #imagem-gerada dl {
+      display: grid;
+      gap: 0.35rem;
+      margin-bottom: 0;
+    }
+
+    #imagem-gerada dt {
+      font-weight: 700;
+    }
+
+    #imagem-gerada dd {
+      margin: 0 0 0.5rem;
+      overflow-wrap: anywhere;
+    }
+  </style>
 </head>
 
 <body>
   <header class="hero">
     <div class="wrap hero-grid">
       <div>
-        <p class="brand">Docker Lab <span class="brand-sub">Seminário de Docker</span></p>
+        <p class="brand">
+          Docker Lab <span class="brand-sub">Seminário de Docker</span>
+        </p>
+
         <h1>Empacote uma vez.<br>Execute em qualquer lugar.</h1>
 
         <p class="lead">
           Esta página é servida por uma aplicação Node.js. Construa a imagem
           do projeto e consulte os dados do servidor em execução.
         </p>
-        <a class="hero-link" href="#servidor">Ver o servidor</a>
+
+        <a class="hero-link" href="#terminal-docker">Abrir terminal Docker</a>
       </div>
 
-      <!-- Baleia feita de contêineres (SVG próprio) -->
-      <svg class="whale" viewBox="0 0 380 220" role="img" aria-label="Baleia carregando contêineres, como um navio de carga">
+      <svg class="whale" viewBox="0 0 380 220" role="img"
+           aria-label="Baleia carregando contêineres">
         <g class="boxes">
           <rect x="70" y="46" width="46" height="34" rx="3" fill="#FFFFFF"/>
           <rect x="120" y="46" width="46" height="34" rx="3" fill="#CFE2FD"/>
@@ -45,17 +136,66 @@
       </svg>
     </div>
   </header>
-  <main>
 
-    <!-- ============ SERVIDOR (dados reais da API) ============ -->
+  <main>
+    <details id="terminal-docker" class="section wrap" open>
+      <summary>Terminal Docker</summary>
+
+      <p class="texto">
+        Digite <code>docker build -t docker-lab .</code> e pressione Enter.
+        O GitHub Actions vai construir a imagem usando o Dockerfile do projeto.
+      </p>
+
+      <form id="build-form">
+        <label for="build-chave">
+          Chave da apresentação
+          <input id="build-chave" type="password" required>
+        </label>
+
+        <label for="build-comando">
+          Comando
+          <span class="linha-comando">
+            <span aria-hidden="true">$</span>
+            <input id="build-comando" type="text"
+                   placeholder="docker build -t docker-lab ."
+                   autocomplete="off" autocapitalize="none"
+                   spellcheck="false" required>
+          </span>
+        </label>
+
+        <button id="build-executar" class="btn" type="submit">Executar</button>
+      </form>
+
+      <pre id="build-saida" class="saida-terminal"
+           aria-live="polite">Aguardando comando...</pre>
+
+      <section id="imagem-gerada" aria-live="polite" hidden>
+        <h2>Imagem construída</h2>
+        <dl>
+          <dt>Nome e tag</dt>
+          <dd><code id="imagem-nome"></code></dd>
+
+          <dt>ID da imagem</dt>
+          <dd><code id="imagem-id"></code></dd>
+
+          <dt>Tamanho</dt>
+          <dd id="imagem-tamanho"></dd>
+        </dl>
+      </section>
+    </details>
+
     <section id="servidor" class="section wrap">
       <div class="section-head">
         <div>
           <h2>Servidor em tempo real</h2>
           <p id="ambiente" class="ambiente">Consultando o servidor…</p>
         </div>
-        <button id="atualizar" class="btn" type="button">Atualizar informações</button>
+
+        <button id="atualizar" class="btn" type="button">
+          Atualizar informações
+        </button>
       </div>
+
       <div class="tiles" aria-live="polite">
         <article class="tile">
           <h3>Status</h3>
@@ -79,17 +219,27 @@
           <p class="value" id="uptime">…</p>
         </article>
       </div>
+
       <p class="meta" id="meta"></p>
+
+      <button type="button" id="consultar-info" class="btn">
+        Consultar API
+      </button>
+
+      <pre id="terminal-info" class="saida-terminal"
+           aria-live="polite">Aguardando consulta a /api/info...</pre>
     </section>
 
-    <!-- ============ BANCO DE DADOS (Neon) ============ -->
     <section id="banco" class="section wrap">
       <div class="section-head">
         <div>
           <h2>Banco de dados Neon</h2>
           <p id="bd-status" class="ambiente">Consultando o banco…</p>
         </div>
-        <button id="registrar" class="btn" type="button">Registrar este ambiente</button>
+
+        <button id="registrar" class="btn" type="button">
+          Registrar este ambiente
+        </button>
       </div>
 
       <p class="texto">
@@ -115,7 +265,6 @@
       </div>
     </section>
 
-    <!-- ============ O QUE É DOCKER ============ -->
     <section class="section wrap">
       <h2>O que é Docker</h2>
 
@@ -141,20 +290,26 @@
       </dl>
     </section>
 
-    <!-- ============ COMANDOS ============ -->
     <section class="section wrap">
       <h2>Principais comandos</h2>
 
       <div class="terminal">
         <div class="grupo">Construir e executar</div>
-        <div class="cmd"><code>docker build -t docker-lab .</code><span>Cria a imagem a partir do Dockerfile</span></div>
-        <div class="cmd"><code>docker run -d --name docker-lab -p 8080:3000 docker-lab</code><span>Inicia o contêiner e abre a porta 8080</span></div>
+        <div class="cmd">
+          <code>docker build -t docker-lab .</code>
+          <span>Cria a imagem usando o diretório atual como contexto do build</span>
+        </div>
+        <div class="cmd">
+          <code>docker run -d --name docker-lab -p 8080:3000 docker-lab</code>
+          <span>Inicia o contêiner e publica o servidor na porta 8080</span>
+        </div>
 
         <div class="grupo">Inspecionar</div>
         <div class="cmd"><code>docker ps</code><span>Lista os contêineres em execução</span></div>
         <div class="cmd"><code>docker images</code><span>Lista as imagens locais</span></div>
         <div class="cmd"><code>docker logs docker-lab</code><span>Mostra a saída do servidor</span></div>
         <div class="cmd"><code>docker exec -it docker-lab sh</code><span>Abre um terminal dentro do contêiner</span></div>
+
         <div class="grupo">Parar e limpar</div>
         <div class="cmd"><code>docker stop docker-lab</code><span>Para o contêiner</span></div>
         <div class="cmd"><code>docker rm docker-lab</code><span>Remove o contêiner parado</span></div>
@@ -162,9 +317,182 @@
       </div>
     </section>
   </main>
+
   <footer class="wrap foot">
     Docker Lab, projeto acadêmico. Node.js, HTML, CSS, JavaScript e PostgreSQL (Neon).
   </footer>
+
+  <script>
+    (() => {
+      const form = document.getElementById('build-form');
+      const chave = document.getElementById('build-chave');
+      const comando = document.getElementById('build-comando');
+      const executar = document.getElementById('build-executar');
+      const saida = document.getElementById('build-saida');
+      const resultado = document.getElementById('imagem-gerada');
+
+      const comandoBuild = 'docker build -t docker-lab .';
+      const chaveSessao = 'docker-lab-run';
+
+      const estados = {
+        requested: 'solicitado',
+        waiting: 'aguardando',
+        queued: 'na fila',
+        pending: 'aguardando',
+        in_progress: 'em execução',
+        completed: 'finalizado',
+        success: 'concluído',
+        failure: 'falhou',
+        skipped: 'ignorado',
+        cancelled: 'cancelado',
+        timed_out: 'tempo esgotado'
+      };
+
+      let buildId = sessionStorage.getItem(chaveSessao);
+
+      if (buildId) {
+        saida.textContent =
+          `Build #${buildId} iniciado. Informe a chave e execute o comando para acompanhar.`;
+      }
+
+      async function chamarBuild(url, metodo, senha) {
+        const resposta = await fetch(url, {
+          method: metodo,
+          cache: 'no-store',
+          headers: {
+            Authorization: 'Bearer ' + senha,
+            Accept: 'application/json'
+          }
+        });
+
+        const tipo = resposta.headers.get('content-type') || '';
+
+        if (!tipo.includes('application/json')) {
+          throw new Error(
+            `/api/build retornou HTTP ${resposta.status}. Confira se a rota está publicada.`
+          );
+        }
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(dados.erro || `HTTP ${resposta.status}`);
+        }
+
+        return dados;
+      }
+
+      form.addEventListener('submit', async evento => {
+        evento.preventDefault();
+        if (executar.disabled) return;
+
+        const entrada = comando.value.trim().split(/\s+/).join(' ');
+
+        if (entrada !== comandoBuild) {
+          saida.textContent = `Comando disponível neste terminal:\n$ ${comandoBuild}`;
+          comando.focus();
+          return;
+        }
+
+        const senha = chave.value;
+        executar.disabled = true;
+        executar.textContent = 'Acompanhando build…';
+        resultado.hidden = true;
+
+        try {
+          if (!buildId) {
+            saida.textContent = `$ ${comandoBuild}\nSolicitando construção…`;
+            const inicio = await chamarBuild('/api/build', 'POST', senha);
+
+            if (!/^\d+$/.test(String(inicio.id))) {
+              throw new Error('O servidor não retornou um número de build válido.');
+            }
+
+            buildId = String(inicio.id);
+            sessionStorage.setItem(chaveSessao, buildId);
+          }
+
+          saida.textContent = `$ ${comandoBuild}\nAguardando o build #${buildId}…`;
+
+          while (buildId) {
+            const dados = await chamarBuild(
+              '/api/build?id=' + encodeURIComponent(buildId),
+              'GET',
+              senha
+            );
+
+            const linhas = [
+              '$ ' + comandoBuild,
+              `Build #${buildId} — ${estados[dados.estado] || dados.estado}`
+            ];
+
+            for (const etapa of dados.etapas || []) {
+              linhas.push(`${etapa.nome} — ${estados[etapa.estado] || etapa.estado}`);
+            }
+
+            saida.textContent = linhas.join('\n');
+
+            if (dados.estado === 'completed') {
+              sessionStorage.removeItem(chaveSessao);
+              buildId = null;
+
+              if (!dados.imagem) {
+                throw new Error(
+                  'Resultado da construção: ' +
+                  (estados[dados.conclusao] || dados.conclusao || 'imagem indisponível')
+                );
+              }
+
+              const imagem = dados.imagem;
+              document.getElementById('imagem-nome').textContent = imagem.nome;
+              document.getElementById('imagem-id').textContent = imagem.id;
+              document.getElementById('imagem-tamanho').textContent =
+                (imagem.bytes / 1048576).toLocaleString('pt-BR', {
+                  maximumFractionDigits: 1
+                }) + ' MiB';
+
+              resultado.hidden = false;
+              break;
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 5000));
+          }
+        } catch (erro) {
+          saida.textContent += '\n' + erro.message;
+        } finally {
+          executar.disabled = false;
+          executar.textContent = buildId ? 'Retomar consulta' : 'Executar';
+        }
+      });
+
+      const consultar = document.getElementById('consultar-info');
+      const painelInfo = document.getElementById('terminal-info');
+
+      consultar.addEventListener('click', async () => {
+        consultar.disabled = true;
+        painelInfo.textContent = 'Consultando /api/info…';
+
+        try {
+          const resposta = await fetch('/api/info', { cache: 'no-store' });
+          const texto = await resposta.text();
+          let conteudo = texto || '(resposta vazia)';
+
+          try {
+            conteudo = JSON.stringify(JSON.parse(texto), null, 2);
+          } catch {
+            // Preserva o texto se a API responder em outro formato.
+          }
+
+          painelInfo.textContent =
+            `GET /api/info → HTTP ${resposta.status}\n\n${conteudo}`;
+        } catch {
+          painelInfo.textContent = 'Falha de conexão ao consultar /api/info.';
+        } finally {
+          consultar.disabled = false;
+        }
+      });
+    })();
+  </script>
 
   <script src="/app.js"></script>
 </body>
