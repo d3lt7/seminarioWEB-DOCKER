@@ -35,7 +35,14 @@ docker run --rm --name docker-lab -p 8080:3000 docker-lab
 
 O primeiro comando cria a **imagem**. O segundo inicia um **contêiner** a partir dela. Abra [localhost:8080](http://localhost:8080) para acessar a aplicação. Para encerrar, pressione `Ctrl+C`.
 
+## Rotas da API
 
-## https://seminario-o2xb870r8-d3lt7s-projects.vercel.app/api/registros
-## https://seminario-o2xb870r8-d3lt7s-projects.vercel.app/api/info
-## https://seminario-o2xb870r8-d3lt7s-projects.vercel.app/api/build
+| Rota | Método | Função |
+| --- | --- | --- |
+| [`/api/registros`](https://seminario-o2xb870r8-d3lt7s-projects.vercel.app/api/registros) | `GET` / `POST` | Lista os registros do Neon ou grava o ambiente atual. |
+| [`/api/info`](https://seminario-o2xb870r8-d3lt7s-projects.vercel.app/api/info) | `GET` | Mostra os dados do servidor em JSON. |
+| [`/api/build`](https://seminario-o2xb870r8-d3lt7s-projects.vercel.app/api/build) | `POST` / `GET` | Inicia a construção da imagem ou consulta um build pelo parâmetro `id`. |
+
+Para consultar os dados, abra os links de `/api/info` e `/api/registros` no navegador. Para gerar a imagem, use o **Terminal Docker** do site. Ele envia a chave da apresentação e acompanha o build.
+
+### OBS: ULTILIZEI CLAUDE PARA AJUDAR-ME NA IMPLEMENTACAO DO DOCKER E NA COMPLETUDE DO PROJETO
