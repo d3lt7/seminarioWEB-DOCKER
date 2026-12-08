@@ -7,6 +7,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const build = require('./api/build');
 
 // Carrega o arquivo .env (se existir) para process.env. Isso permite usar
 // `node server.js` localmente com DATABASE_URL. Variáveis já definidas pelo
@@ -28,6 +29,9 @@ const ARQUIVOS = {
 
 const server = http.createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
+  if (pathname === '/api/build') {
+  return build(req, res);
+}
   console.log(`${new Date().toISOString()} ${req.method} ${pathname}`);
 
   // Health check independente do banco.
