@@ -42,12 +42,12 @@ module.exports = async function build(req, res) {
       }
     );
 
-    if (!resposta.ok) {
-      throw new Error(
-        `GitHub retornou HTTP ${resposta.status}. Confira o repositório, a branch e a permissão do token.`
-      );
-    }
-
+   if (!resposta.ok) {
+  const detalhe = await resposta.json().catch(() => ({}));
+  throw new Error(
+    `GitHub HTTP ${resposta.status}: ${detalhe.message || resposta.statusText}`
+  );
+}
     return resposta.json();
   }
 
