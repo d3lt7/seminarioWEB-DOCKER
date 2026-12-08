@@ -1,0 +1,38 @@
+name: Docker Lab
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Construir a imagem
+        run: docker build -t docker-lab .
+
+      - name: Ler o ID e o tamanho da imagem
+        id: imagem
+        shell: bash
+        run: |
+          id=$(docker image inspect --format '{{.Id}}' docker-lab)
+          tamanho=$(docker image inspect --format '{{.Size}}' docker-lab)
+          echo "nome=docker-lab-${id#sha256:}-$tamanho" >> "$GITHUB_OUTPUT"
+          docker save docker-lab | gzip > "$RUNNER_TEMP/docker-lab.tar.gz"
+
+      - name: Guardar a imagem gerada
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.imagem.outputs.nome }}
+          path: ${{ runner.temp }}/docker-lab.tar.gz
+          retention-days: 1
+          if-no-files-found: error
